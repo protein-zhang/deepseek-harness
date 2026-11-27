@@ -1154,6 +1154,13 @@ describe('desktop main startup', () => {
     }
   })
 
+  it.each([true, false])('gives the Windows window the product icon (packaged=%s)', async (packaged) => {
+    harness.app.isPackaged = packaged
+    await readyForUpdate()
+    expect(harness.windows[0]!.options).toMatchObject({ icon: packaged ? join('desktop-test-resources', 'icon.png')
+      : join('desktop-test-app', 'resources', 'icon-windows.png') })
+  })
+
   it.each(['darwin', 'win32', 'linux'] as const)('limits native titlebar styling to macOS on %s', async (platform) => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue(platform)
     await import('../src/main.ts')
