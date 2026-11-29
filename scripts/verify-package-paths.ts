@@ -5,10 +5,11 @@
  * packages, and unbuilt `lib/` output are outside the check.
  */
 
-import { existsSync, globSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync } from 'node:fs'
+import { basename, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { historicalSchemaRegion } from './historical-schema-region.ts'
+import { packageDirectories } from './package-directories.ts'
 import {
   findReferenceViolations,
   isArchivedAgentNotePath,
@@ -41,11 +42,7 @@ const isExcluded = (p: string): boolean =>
  * not-yet-existing packages named in a proposal.
  */
 function realPackageNames(repoRoot: string): Set<string> {
-  const names = new Set<string>()
-  for (const pkg of globSync('packages/*/*', { cwd: repoRoot, withFileTypes: true })) {
-    if (pkg.isDirectory()) names.add(pkg.name)
-  }
-  return names
+  return new Set(packageDirectories(repoRoot).map(pkg => basename(pkg)))
 }
 
 /**

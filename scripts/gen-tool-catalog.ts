@@ -1,13 +1,15 @@
 /**
  * Generate `docs/tool-catalog.md` from schemas collected by booting each tool
  * plugin. Runtime registration is the source of truth for computed schemas;
- * the manifest is checked against every on-disk `tool-*` package. `--check`
+ * the manifest is checked against every manifest-backed workspace `tool-*`
+ * package. `--check`
  * verifies the committed artifact. The original decision is recorded in
  * `.agents/notes/archived/process/2026-07-02-tool-schema-catalog.md`.
  */
 
-import { globSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
+import { packageDirectories } from './package-directories.ts'
 import { Context, Service } from '@deepseek-ai/cordis'
 import LlmRuntime from '@deepseek-ai/dsh-llm'
 import type { ToolSchema } from '@deepseek-ai/dsh-llm'
@@ -815,9 +817,9 @@ interface CatalogPackage {
 export type ToolCatalog = CatalogPackage[]
 
 /**
- * Assert the boot manifest covers every shipped tool package on disk (a
- * `tool-*` leaf under `packages/`, excluding test support).
- * Booting has no source declaration to enumerate, so this glob restores the
+ * Assert the boot manifest covers every shipped workspace `tool-*` package,
+ * excluding test support.
+ * Booting has no source declaration to enumerate, so package manifests restore the
  * "a new tool cannot be silently undocumented" guarantee: an unlisted package
  * fails the generator (and the freshness gate) until it is added to
  * {@link TOOL_PACKAGES}. Exported for a direct negative test.
@@ -826,10 +828,10 @@ export type ToolCatalog = CatalogPackage[]
  */
 export function assertManifestComplete(packages: ToolPackage[] = TOOL_PACKAGES, scanRoot: string = root): void {
   // Native execution owns no tool definitions; PTC contributes run_code.
-  const onDisk = globSync('packages/*/tool-*', { cwd: scanRoot })
+  const onDisk = packageDirectories(scanRoot)
     .filter(path => basename(dirname(path)) !== 'test-support')
-    .map(p => basename(p))
-    .filter(dir => dir !== 'tool-registry-native').sort()
+    .map(path => basename(path))
+    .filter(dir => dir.startsWith('tool-') && dir !== 'tool-registry-native')
   const listed = new Set(packages.map(p => p.dir))
   const missing = onDisk.filter(dir => !listed.has(dir))
   if (missing.length > 0) {

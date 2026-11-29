@@ -16,69 +16,17 @@ Record each externally perceptible breaking change immediately in an [upgrade gu
 
 ```
 vendor/      Vendored Cordis (vendor/README.md)
-packages/    @deepseek-ai/dsh-<pkg> workspaces at packages/<group>/<pkg>/
-  core/                 agent/session API
-  api/                  remote BFF
-  typert/               type graphs
-  llm/                  model providers
-  shell/                command execution
-  subprocess/           child-process management
-  ssh/                  SSH execution providers
-  terminal/             persistent terminals
-  ptc-runtime/          PTC execution
-  sandbox/              process confinement
-  deliverables/         turn deliverables
-  fs/                   filesystem access
-  lsp/                  language servers
-  skill/                skill loading
-  web/                  search/fetch tools
-  computer-use/         computer interaction
-  browser-use/          browser interaction
-  compaction/           context compaction
-  context/              request context
-  subagent/             delegated agents
-  team/                 shared task coordination
-  jobs/                 background jobs
-  bundle/               profile bundles
-  workflow/             workflow execution
-  todo/                 todo_write tool
-  plan/                 logged planning
-  goal/                 session goals
-  schedule/             scheduled follow-ups
-  preset/               agent composition
-  guard/                loop/tool guards
-  extensions/           runtime self-modification
-  session/              durable sessions
-  session-query/        browsing/search/export
-  attachment/           binary attachments
-  spill/                output spill
-  storage/              non-session storage
-  workspace/            workspace entities
-  feedback/             human feedback
-  identity/             anonymous identity
-  settings/             user settings
-  credentials/          credentials/authorization
-  account/              DeepSeek
-  acp/                  automation-only ACP
-  interaction/          human interaction
-  boot/                 application boot
-  sdk/                  JSON-RPC SDK
-  host/                 GUI host
-  client/               GUI client
-  mcp/                  external tools
-  experimental/         evaluated capabilities without a product-support commitment
-  test-support/         test infrastructure
-  util/                 zero-dependency utilities
+packages/    DSH workspaces; groups and status policy in packages/README.md
 python/      Python SDK/runtime (python/README.md)
 native/      @deepseek-ai/node-addon-system source (native/README.md)
 benchmarks/  performance gates
 .agents/     Agent workflows/notes
-docs/        Documentation (docs/AGENTS.md)
+docs/        Cross-package documentation (docs/AGENTS.md)
 scripts/     gates and generators
 website/     VitePress documentation projection
 ```
 
-Package groups: [packages/README.md](packages/README.md). [Experimental status](packages/experimental/README.md#status) is independent of optional delivery; nonexperimental packages need product use or an explicit [classification](scripts/product-package-policy.ts).
+[Experimental status](packages/experimental/README.md#status) is independent of optional delivery; nonexperimental packages need product use or an explicit [classification](scripts/product-package-policy.ts).
 
 ## Commands
 
@@ -196,22 +144,12 @@ Docs accompany every code change: update affected README and JSDoc contracts tog
 
 ## 项目管理
 
-本项目使用 project-manager 规则进行推理型项目管理。任何 AI Agent 处理本项目任务时，须遵循以下规则。
+按 `manager/CONTEXT.md` 和 `manager/agents.md` 了解项目，再按索引导航；管理记录遵循只读规则副本 `manager/SKILL.md`。
 
-### 启动顺序
-1. 读取 `manager/CONTEXT.md`（项目索引，< 80 行）
-2. 读取 `manager/agents.md`（项目约定）
-3. 不支持 Skill 的工具（Aider/Claude Code 等）：在步骤 1 之前先读 `manager/SKILL.md` 获取完整规则
-4. 按 CONTEXT.md 的「导航规则」按需读取其他文件，禁止预加载全部
+不支持 Skill 的工具先读 `manager/SKILL.md`；新增或更新记录前也先读。
 
 ### 触发项目管理的时机
-- 开始新上下文或接手项目
-- 需要了解项目当前状态
-- 进入新开发阶段（新功能模块、架构变更、版本迭代等里程碑）
-- 完成开发后更新项目记录
-- 用户要求生成使用手册
-- 用户提到"项目管家""更新项目记录""生成手册"
-- 需要写入用户隐私/敏感信息（API Key、姓名、身份证号等）
+新上下文、重要里程碑、记录或手册任务，以及写入敏感信息时使用这些规则。
 
 ### 完成开发后必做
 1. 更新 `manager/CONTEXT.md` 的「当前状态」（通常只改 2-3 行）
@@ -219,21 +157,6 @@ Docs accompany every code change: update affected README and JSDoc contracts tog
 3. 有复用价值的经验同步到 `manager/docs/experience.md`
 4. 检查 CONTEXT.md 非阶段摘要区域是否超 80 行
 
-### manager/ 目录
-```
-manager/
-├── SKILL.md          ← 规则全文（不支持 Skill 的工具必读）
-├── CONTEXT.md        ← 项目索引（启动必读，< 80 行）
-├── agents.md         ← 项目约定（技术环境、编码规范）
-├── privacy.md        ← 隐私映射（{{占位符}} → 真实数据，按需读取）
-├── stages/           ← 阶段记录（按需读取）
-├── docs/             ← 专项文档（按需读取）
-└── user-manual/      ← 使用手册（面向所有角色）
-```
-
 ### 注意事项
-- manager/ 下所有文件首行必须有定位说明 `<!-- 定位：... -->`
-- CONTEXT.md 只放"是什么"和"在哪"，不放"怎么做"
-- experience.md 只沉淀可复用经验，偶发问题不记录
-- manager/SKILL.md 是只读副本，禁止修改
-- 涉敏信息（API Key、姓名、身份证号、地址、身份、IP 等）一律用 {{占位符}} 写入管理文件，真实数据只存 manager/privacy.md
+- 管理文件首行写定位说明；CONTEXT 只写现状与导航、非摘要区少于 80 行；经验只记可复用事实。
+- `manager/SKILL.md` 只读；真实敏感数据仅存 `manager/privacy.md`，其他记录使用 `{{占位符}}`。

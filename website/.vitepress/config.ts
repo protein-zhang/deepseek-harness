@@ -341,6 +341,11 @@ export default withMermaid({
     },
   },
   vite: {
+    // VitePress 1.x uses esbuild 0.21, which cannot parse the shared ES2024 TypeScript target.
+    esbuild: {
+      target: 'esnext',
+      tsconfigRaw: { compilerOptions: { target: 'ESNext' } },
+    },
     // `srcDir` puts the Vite root inside the disposable generated tree, whose
     // own `public/` no tracked asset can live in.
     publicDir: resolve(import.meta.dirname, '../public'),
