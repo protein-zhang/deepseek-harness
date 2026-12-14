@@ -7,8 +7,9 @@ import type { ImageLightboxLabels } from '../ImageLightbox.tsx'
 /**
  * Handle one sanitized absolute HTTP(S) URL selected from Markdown.
  * @param href - destination URL.
+ * @returns `native` to let the browser follow the anchor, or nothing when handled.
  */
-export type MarkdownExternalLinkHandler = (href: string) => void
+export type MarkdownExternalLinkHandler = (href: string) => 'native' | void
 
 /** Explicit object and viewport coordinates from the element owning a context gesture. */
 export type MarkdownMenuTarget =

@@ -614,8 +614,7 @@ function MarkdownAnchor({ href, glyph, children }: {
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       onClick={open === undefined ? undefined : (event) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-        event.preventDefault()
-        open(href)
+        if (open(href) !== 'native') event.preventDefault()
       }}
     >
       {glyph && <LinkIconMedium kind="url" href={href} className={css.linkIcon} />}

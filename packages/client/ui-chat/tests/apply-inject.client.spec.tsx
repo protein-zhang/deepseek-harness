@@ -386,9 +386,9 @@ describe('Chat inject API', () => {
     try {
       b.sidebarRightTabs.get.mockReturnValue(undefined)
       const { injected } = b.chatViewApi(b.rootReference)
-      injected.openExternalLink('https://example.test/path')
+      expect(injected.openExternalLink('https://example.test/path')).toBe('native')
       expect(b.sidebarRight.openTab).not.toHaveBeenCalled()
-      expect(open).toHaveBeenCalledWith('https://example.test/path', '_blank', 'noopener,noreferrer')
+      expect(open).not.toHaveBeenCalled()
     } finally {
       open.mockRestore()
       await b.runtime.dispose()
@@ -403,19 +403,18 @@ describe('Chat inject API', () => {
       const { injected } = b.chatViewApi(b.rootReference)
       const source = b.linkPreference.hooks.linkOpening
       expect(source.getSnapshot()).toBe('new-tab')
-      injected.openExternalLink('https://example.test/restored')
-      expect(open).toHaveBeenLastCalledWith('https://example.test/restored', '_blank', 'noopener,noreferrer')
+      expect(injected.openExternalLink('https://example.test/restored')).toBe('native')
       expect(b.sidebarRight.openTab).not.toHaveBeenCalled()
 
       b.chatSettings.publish({ value: { ...settings, linkOpening: 'sidebar' } })
       expect(source.getSnapshot()).toBe('sidebar')
-      injected.openExternalLink('http://example.test/live')
+      expect(injected.openExternalLink('http://example.test/live')).toBeUndefined()
       expect(b.sidebarRight.openTab).toHaveBeenLastCalledWith('browser', { params: { url: 'http://example.test/live' } })
 
       b.linkPreference.setLinkOpening('new-tab')
       expect(b.chatSettings.set).toHaveBeenCalledWith('linkOpening', 'new-tab')
-      injected.openExternalLink('http://example.test/selected')
-      expect(open).toHaveBeenLastCalledWith('http://example.test/selected', '_blank', 'noopener,noreferrer')
+      expect(injected.openExternalLink('http://example.test/selected')).toBe('native')
+      expect(open).not.toHaveBeenCalled()
 
       await b.chat.dispose()
       expect(b.runtime.slots.entries('settings.general.group.interaction.item').some(row => row.options.id === 'link-opening')).toBe(false)
@@ -439,8 +438,8 @@ describe('Chat inject API', () => {
       b.browserAvailable.set(false)
       expect(available.getSnapshot()).toBe(false)
       expect(changed).toHaveBeenCalledOnce()
-      injected.openExternalLink('https://example.test/disabled')
-      expect(open).toHaveBeenCalledWith('https://example.test/disabled', '_blank', 'noopener,noreferrer')
+      expect(injected.openExternalLink('https://example.test/disabled')).toBe('native')
+      expect(open).not.toHaveBeenCalled()
       b.browserAvailable.set(true)
       injected.openExternalLink('https://example.test/enabled')
       expect(b.sidebarRight.openTab).toHaveBeenCalledWith('browser', { params: { url: 'https://example.test/enabled' } })
@@ -541,8 +540,8 @@ describe('Chat inject API', () => {
       b.chatSettings.set.mockResolvedValueOnce(false)
       b.linkPreference.setLinkOpening('new-tab')
       b.chatSettings.publish({ value: undefined })
-      injected.openExternalLink('https://example.test/local')
-      expect(open).toHaveBeenCalledWith('https://example.test/local', '_blank', 'noopener,noreferrer')
+      expect(injected.openExternalLink('https://example.test/local')).toBe('native')
+      expect(open).not.toHaveBeenCalled()
       expect(b.sidebarRight.openTab).not.toHaveBeenCalled()
 
       b.chatSettings.set.mockRejectedValueOnce(new Error('settings unavailable'))

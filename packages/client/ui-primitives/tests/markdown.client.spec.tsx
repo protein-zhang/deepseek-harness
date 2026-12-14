@@ -206,6 +206,18 @@ describe('MarkdownText', () => {
     expect(screen.getByRole('link', { name: 'mail' }).getAttribute('target')).toBeNull()
   })
 
+  it('preserves native new-tab navigation when the owner declines a click', () => {
+    render(
+      <MarkdownDelegateProvider openExternalLink={() => 'native'}>
+        <MarkdownText text="[guide](https://example.com/guide)" />
+      </MarkdownDelegateProvider>,
+    )
+    const link = screen.getByRole('link', { name: 'guide' })
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(fireEvent.click(link)).toBe(true)
+  })
+
   it('updates the delegated link handler while Markdown is streaming', () => {
     const first = vi.fn<(href: string) => void>()
     const second = vi.fn<(href: string) => void>()

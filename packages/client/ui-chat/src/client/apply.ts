@@ -299,11 +299,9 @@ export function apply(ctx: Context): void {
           },
           resolveFilePath: sessionFilePath(ctx, sessionId),
           openExternalLink: (url) => {
-            if (linkOpening.getSnapshot() === 'sidebar' && ctx.get('sidebarRightTabs')?.get('browser') !== undefined) {
-              ctx.sidebarRight.openTab('browser', { params: { url } })
-            } else {
-              window.open(url, '_blank', 'noopener,noreferrer')
-            }
+            if (linkOpening.getSnapshot() === 'new-tab' || ctx.get('sidebarRightTabs')?.get('browser') === undefined) return 'native'
+            ctx.sidebarRight.openTab('browser', { params: { url } })
+            return undefined
           },
           loadOlder: () => { void session.loadOlder({ deferConsumption: true }) },
           consumeOlder: () => session.consumeOlder(),
